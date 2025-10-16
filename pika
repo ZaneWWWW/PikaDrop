@@ -1,0 +1,98 @@
+--click on Pikachu in order to get points
+--before hit the bottom
+--after 5 points, a button will appear and you must click it
+
+count = 0
+showButton = false
+buttonX = 300
+buttonY = 200
+eventSpeed = 110
+eventTrigger = false
+
+
+function love.load()
+  pikachuCOFace = love.graphics.newImage("pikapika.png")
+  backgroundImage = love.graphics.newImage("bg.png")
+  eventButton = love.graphics.newImage("button.png")
+  eventBackground = love.graphics.newImage("newback.png")
+  buttonWidth = eventButton:getWidth()
+  buttonHeight = eventButton:getHeight()
+  
+  math.randomseed(os.time())
+  math.random(); math.random(); math.random()
+  startx = {math.random(0, love.graphics.getWidth() - pikachuCOFace:getWidth()), 
+            math.random(0, love.graphics.getWidth() - pikachuCOFace:getWidth()),  
+            math.random(0, love.graphics.getWidth() - pikachuCOFace:getWidth()),  
+            math.random(0, love.graphics.getWidth() - pikachuCOFace:getWidth()), 
+            math.random(0, love.graphics.getWidth() - pikachuCOFace:getWidth())}
+  starty = {0 - math.random(pikachuCOFace:getHeight(), pikachuCOFace:getHeight() * 2),
+            0 - math.random(pikachuCOFace:getHeight(), pikachuCOFace:getHeight() * 2),
+            0 - math.random(pikachuCOFace:getHeight(), pikachuCOFace:getHeight() * 2),
+            0 - math.random(pikachuCOFace:getHeight(), pikachuCOFace:getHeight() * 2),
+            0 - math.random(pikachuCOFace:getHeight(), pikachuCOFace:getHeight() * 2)}
+end
+
+-------------------------------------------------
+--MOUSE PRESS
+--1 = left, 2 = right, 3 = middle wheel
+-------------------------------------------------
+function love.mousepressed(x, y, button, istouch)
+  if button == 1 then
+      -- Check animal clicks
+      for i, v in ipairs(startx) do
+        if x >= startx[i] and x <= startx[i] + pikachuCOFace:getWidth() and
+           y >= starty[i] and y <= starty[i] + pikachuCOFace:getHeight() then
+          starty[i] = math.random(pikachuCOFace:getHeight(), pikachuCOFace:getHeight() * 2) * -1
+          count = count + 1
+          if count == 5 then
+            showButton = true
+          end
+        end
+      end
+
+      -- Check button click separately
+      if showButton and x >= buttonX and x <= buttonX + buttonWidth and
+         y >= buttonY and y <= buttonY + buttonHeight then
+        print("The event shall begin.")
+      
+      eventTrigger = true
+      showButton = false
+      end
+    end
+  end
+
+-------------------------------------------------
+--UPDATE
+-------------------------------------------------
+function love.update(dt)
+  for i, v in ipairs(starty) do
+    if starty[i] + pikachuCOFace:getHeight() >= love.graphics.getHeight() then
+      --print("over the edge")
+      love.event.quit()
+    end
+    starty[i] = starty[i] + 80 * dt
+    if eventTrigger == true then
+      starty[i] = starty[i] + eventSpeed * dt
+  end
+    if eventTrigger == true then
+      love.graphics.draw(eventBackground, 0, 0)
+    end
+end
+end
+-------------------------------------------------
+--DRAW
+-------------------------------------------------
+function love.draw()
+  if eventTrigger then
+    love.graphics.draw(eventBackground, 0, 0)
+  else
+  love.graphics.draw(backgroundImage, 0, 0)
+  end
+  for i, v in ipairs(startx) do
+    love.graphics.draw(pikachuCOFace, startx[i], starty[i])
+  end
+
+if showButton then
+    love.graphics.draw(eventButton, buttonX, buttonY)
+  end
+end
